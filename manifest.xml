@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Lanetrace for PowerPoint. Same shape as Microsoft's powerpoint-hello-world sample manifest: one task pane,
+     one button on the Home tab. scripts/build.mjs fills in the hosted address and writes dist/manifest.xml. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>8e885be5-705d-4234-940e-eb6f7bdb79f1</Id>
+  <!-- Microsoft's validator rejects any version below 1.0, so this starts at 1.0.0.0 while package.json is 0.1.0. -->
+  <Version>1.0.0.0</Version>
+  <ProviderName>Lanetrace</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Lanetrace"/>
+  <Description DefaultValue="Build and edit a project timeline, and keep it on your slide. The plan is saved inside the presentation."/>
+  <IconUrl DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://github.com/wesleyericksonpmp/Lanetrace"/>
+  <AppDomains>
+    <AppDomain>https://lanetrace.pmpmaker.com</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://lanetrace.pmpmaker.com/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="LanetraceGroup">
+                <Label resid="LanetraceGroup.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+                <Control xsi:type="Button" id="LanetraceTaskpaneButton">
+                  <Label resid="TaskpaneButton.Label"/>
+                  <Supertip>
+                    <Title resid="TaskpaneButton.SupertipTitle"/>
+                    <Description resid="TaskpaneButton.SupertipText"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>LanetraceTaskpane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/wesleyericksonpmp/Lanetrace"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://lanetrace.pmpmaker.com/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="Lanetrace is ready"/>
+        <bt:String id="LanetraceGroup.Label" DefaultValue="Lanetrace"/>
+        <bt:String id="TaskpaneButton.Label" DefaultValue="Lanetrace"/>
+        <bt:String id="TaskpaneButton.SupertipTitle" DefaultValue="Lanetrace timeline"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Go to the Home tab and click Lanetrace to build a timeline for this presentation."/>
+        <bt:String id="TaskpaneButton.SupertipText" DefaultValue="Open Lanetrace to edit the timeline, change how it looks and update the slide."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
