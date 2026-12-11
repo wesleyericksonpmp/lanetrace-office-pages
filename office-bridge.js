@@ -160,7 +160,11 @@
         await ctx.sync();
       });
 
-      if (await saveDeck()) setStatus(prev ? 'Timeline updated on this slide' : 'Timeline added to this slide');
+      // PowerPoint for the web often leaves a newly inserted SVG blank in the editing view, though the thumbnail and
+      // a reload show it (seen 12/11/2026). Say so, or the update looks like it failed.
+      const blankNote = asSvg && Office.context.platform === Office.PlatformType.OfficeOnline
+        ? '. If it looks blank, reload the presentation, or use Picture.' : '';
+      if (await saveDeck()) setStatus((prev ? 'Timeline updated on this slide' : 'Timeline added to this slide') + blankNote);
     } catch (e) {
       setStatus('Could not update the slide: ' + (e.message || e), true);
     } finally { busy = false; }
