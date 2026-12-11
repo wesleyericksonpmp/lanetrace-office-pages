@@ -76,8 +76,14 @@
 
   // ── the timeline on the slide ────────────────────────────────────────────────────────────────────────
   // The chart as it is drawn now, with every style written out so it reads the same outside the page.
+  // PowerPoint draws rgba() colours as black and then shows nothing on the slide (seen in PowerPoint for the web,
+  // 12/11/2026). A plain colour with a separate opacity draws correctly.
+  const hex2 = n => Math.max(0, Math.min(255, Math.round(+n))).toString(16).padStart(2, '0');
+  const plainColours = svg => svg.replace(/(fill|stroke)="rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)"/g,
+    (m, paint, r, g, b, a) => `${paint}="#${hex2(r)}${hex2(g)}${hex2(b)}" ${paint}-opacity="${+a}"`);
+
   async function chart() {
-    const text = new XMLSerializer().serializeToString(resolveCssVarsInSvg(document.getElementById('tl')));
+    const text = plainColours(new XMLSerializer().serializeToString(resolveCssVarsInSvg(document.getElementById('tl'))));
     const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }));
     const img = new Image();
     try {
@@ -164,15 +170,15 @@
   function buildBar() {
     const style = document.createElement('style');
     style.textContent = `
-      body{padding-bottom:52px}
-      #toast{bottom:64px}
-      #lt-office-bar{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:flex;align-items:center;gap:8px;
+      body{padding-bottom:76px}
+      #toast{bottom:88px}
+      #lt-office-bar{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
         padding:8px 12px;background:var(--card);border-top:1px solid var(--border);color:var(--text);font-size:12px}
       #lt-office-update{flex:none;padding:6px 12px;border:0;border-radius:6px;background:var(--blue);
         color:var(--bar-text-light);font:inherit;font-weight:600;cursor:pointer}
       #lt-office-format{flex:none;padding:5px 6px;border:1px solid var(--border);border-radius:6px;
         background:var(--card);color:var(--text);font:inherit}
-      #lt-office-status{flex:1;min-width:0;color:var(--muted)}
+      #lt-office-status{flex:1 1 100%;min-width:0;min-height:15px;color:var(--muted)}
       #lt-office-status.err{color:var(--red)}`;
     document.head.appendChild(style);
 
@@ -193,7 +199,8 @@
   }
 
   // The web edition takes any frame without clipboard access for SharePoint's file preview and turns exports off.
-  // A task pane is a frame too, but not that one.
+  // A task pane is a frame too, but not that one. Its check finishes after the pane has started (seen in real
+  // PowerPoint, 12/11/2026), so the once-a-second check below calls this again whenever it has switched back on.
   function leaveSandboxMode() {
     SANDBOXED = false;
     document.getElementById('sandbox-banner').style.display = 'none';
@@ -224,7 +231,10 @@
     lastSig = sig();
     setStatus(saved ? 'Showing the plan saved in this presentation' : 'New timeline. It is saved in this presentation once you change it.');
     // Any change to the plan or its look is saved into the deck within a second.
-    setInterval(() => { if (!loading && !busy && sig() !== lastSig) saveDeck(); }, 1000);
+    setInterval(() => {
+      if (SANDBOXED) leaveSandboxMode();
+      if (!loading && !busy && sig() !== lastSig) saveDeck();
+    }, 1000);
     window.LANETRACE_OFFICE = { ready: true, updateSlide, saveDeck };   // read by tests
   });
 })();
