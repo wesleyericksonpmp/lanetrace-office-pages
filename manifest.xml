@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- Lanetrace for PowerPoint. Same shape as Microsoft's powerpoint-hello-world sample manifest: one task pane,
-     one button on the Home tab. scripts/build.mjs fills in the hosted address and writes dist/manifest.xml. -->
-<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
-  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+<!-- Written by scripts/manifest.mjs. Edit that file, not this one. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>8e885be5-705d-4234-940e-eb6f7bdb79f1</Id>
-  <!-- Microsoft's validator rejects any version below 1.0, so this starts at 1.0.0.0 while package.json is 0.1.0. -->
-  <Version>1.0.0.0</Version>
+  <Version>1.2.0.0</Version>
   <ProviderName>Lanetrace</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Lanetrace"/>
-  <Description DefaultValue="Build and edit a project timeline, and keep it on your slide. The plan is saved inside the presentation."/>
+  <Description DefaultValue="Build a project timeline as native PowerPoint shapes and keep it up to date. The plan is saved inside the presentation."/>
   <IconUrl DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-64.png"/>
   <SupportUrl DefaultValue="https://github.com/wesleyericksonpmp/Lanetrace"/>
@@ -21,6 +16,11 @@
   <Hosts>
     <Host Name="Presentation"/>
   </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="SharedRuntime" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
   <DefaultSettings>
     <SourceLocation DefaultValue="https://lanetrace.pmpmaker.com/taskpane.html"/>
   </DefaultSettings>
@@ -28,48 +28,171 @@
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Presentation">
+        <Runtimes>
+          <Runtime resid="Taskpane.Url" lifetime="long"/>
+        </Runtimes>
         <DesktopFormFactor>
           <GetStarted>
             <Title resid="GetStarted.Title"/>
             <Description resid="GetStarted.Description"/>
             <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
           </GetStarted>
+          <FunctionFile resid="Taskpane.Url"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
-            <OfficeTab id="TabHome">
-              <Group id="LanetraceGroup">
-                <Label resid="LanetraceGroup.Label"/>
-                <Icon>
-                  <bt:Image size="16" resid="Icon.16x16"/>
-                  <bt:Image size="32" resid="Icon.32x32"/>
-                  <bt:Image size="80" resid="Icon.80x80"/>
-                </Icon>
-                <Control xsi:type="Button" id="LanetraceTaskpaneButton">
-                  <Label resid="TaskpaneButton.Label"/>
-                  <Supertip>
-                    <Title resid="TaskpaneButton.SupertipTitle"/>
-                    <Description resid="TaskpaneButton.SupertipText"/>
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Icon.16x16"/>
-                    <bt:Image size="32" resid="Icon.32x32"/>
-                    <bt:Image size="80" resid="Icon.80x80"/>
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>LanetraceTaskpane</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
-                  </Action>
+            <CustomTab id="Lanetrace.Tab">
+              <Group id="Lanetrace.TimelineGroup">
+                <Label resid="Group.Timeline"/>
+                <Icon><bt:Image size="16" resid="icon.16"/><bt:Image size="32" resid="icon.32"/><bt:Image size="80" resid="icon.80"/></Icon>
+                <Control xsi:type="Button" id="Lanetrace.openNew">
+                  <Label resid="openNew.Label"/>
+                  <Supertip><Title resid="openNew.Label"/><Description resid="openNew.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="new.16"/><bt:Image size="32" resid="new.32"/><bt:Image size="80" resid="new.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openNew</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.openImport">
+                  <Label resid="openImport.Label"/>
+                  <Supertip><Title resid="openImport.Label"/><Description resid="openImport.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="import.16"/><bt:Image size="32" resid="import.32"/><bt:Image size="80" resid="import.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openImport</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.openRefresh">
+                  <Label resid="openRefresh.Label"/>
+                  <Supertip><Title resid="openRefresh.Label"/><Description resid="openRefresh.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="refresh.16"/><bt:Image size="32" resid="refresh.32"/><bt:Image size="80" resid="refresh.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openRefresh</FunctionName></Action>
                 </Control>
               </Group>
-            </OfficeTab>
+              <Group id="Lanetrace.EditGroup">
+                <Label resid="Group.Edit"/>
+                <Icon><bt:Image size="16" resid="icon.16"/><bt:Image size="32" resid="icon.32"/><bt:Image size="80" resid="icon.80"/></Icon>
+                <Control xsi:type="Button" id="Lanetrace.openData">
+                  <Label resid="openData.Label"/>
+                  <Supertip><Title resid="openData.Label"/><Description resid="openData.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="data.16"/><bt:Image size="32" resid="data.32"/><bt:Image size="80" resid="data.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openData</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.openTimeline">
+                  <Label resid="openTimeline.Label"/>
+                  <Supertip><Title resid="openTimeline.Label"/><Description resid="openTimeline.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="timeline.16"/><bt:Image size="32" resid="timeline.32"/><bt:Image size="80" resid="timeline.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openTimeline</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.showPane">
+                  <Label resid="showPane.Label"/>
+                  <Supertip><Title resid="showPane.Label"/><Description resid="showPane.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="style.16"/><bt:Image size="32" resid="style.32"/><bt:Image size="80" resid="style.80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><SourceLocation resid="Taskpane.Url"/></Action>
+                </Control>
+              </Group>
+              <Group id="Lanetrace.StatusGroup">
+                <Label resid="Group.Status"/>
+                <Icon><bt:Image size="16" resid="icon.16"/><bt:Image size="32" resid="icon.32"/><bt:Image size="80" resid="icon.80"/></Icon>
+                <Control xsi:type="Button" id="Lanetrace.toggleHonest">
+                  <Label resid="toggleHonest.Label"/>
+                  <Supertip><Title resid="toggleHonest.Label"/><Description resid="toggleHonest.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="honest.16"/><bt:Image size="32" resid="honest.32"/><bt:Image size="80" resid="honest.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>toggleHonest</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.toggleBaseline">
+                  <Label resid="toggleBaseline.Label"/>
+                  <Supertip><Title resid="toggleBaseline.Label"/><Description resid="toggleBaseline.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="baseline.16"/><bt:Image size="32" resid="baseline.32"/><bt:Image size="80" resid="baseline.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>toggleBaseline</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.toggleSlip">
+                  <Label resid="toggleSlip.Label"/>
+                  <Supertip><Title resid="toggleSlip.Label"/><Description resid="toggleSlip.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="slip.16"/><bt:Image size="32" resid="slip.32"/><bt:Image size="80" resid="slip.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>toggleSlip</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.openReport">
+                  <Label resid="openReport.Label"/>
+                  <Supertip><Title resid="openReport.Label"/><Description resid="openReport.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="report.16"/><bt:Image size="32" resid="report.32"/><bt:Image size="80" resid="report.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openReport</FunctionName></Action>
+                </Control>
+              </Group>
+              <Group id="Lanetrace.SlideGroup">
+                <Label resid="Group.Slide"/>
+                <Icon><bt:Image size="16" resid="icon.16"/><bt:Image size="32" resid="icon.32"/><bt:Image size="80" resid="icon.80"/></Icon>
+                <Control xsi:type="Button" id="Lanetrace.updateSlide">
+                  <Label resid="updateSlide.Label"/>
+                  <Supertip><Title resid="updateSlide.Label"/><Description resid="updateSlide.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="update.16"/><bt:Image size="32" resid="update.32"/><bt:Image size="80" resid="update.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>updateSlide</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.newSlide">
+                  <Label resid="newSlide.Label"/>
+                  <Supertip><Title resid="newSlide.Label"/><Description resid="newSlide.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="templates.16"/><bt:Image size="32" resid="templates.32"/><bt:Image size="80" resid="templates.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>newSlide</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.openFit">
+                  <Label resid="openFit.Label"/>
+                  <Supertip><Title resid="openFit.Label"/><Description resid="openFit.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="fit.16"/><bt:Image size="32" resid="fit.32"/><bt:Image size="80" resid="fit.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openFit</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="Lanetrace.resetLayout">
+                  <Label resid="resetLayout.Label"/>
+                  <Supertip><Title resid="resetLayout.Label"/><Description resid="resetLayout.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="position.16"/><bt:Image size="32" resid="position.32"/><bt:Image size="80" resid="position.80"/></Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>resetLayout</FunctionName></Action>
+                </Control>
+              </Group>
+              <Label resid="Tab.Label"/>
+            </CustomTab>
           </ExtensionPoint>
         </DesktopFormFactor>
       </Host>
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16x16" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-16.png"/>
-        <bt:Image id="Icon.32x32" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-32.png"/>
-        <bt:Image id="Icon.80x80" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-80.png"/>
+        <bt:Image id="icon.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-16.png"/>
+        <bt:Image id="icon.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-32.png"/>
+        <bt:Image id="icon.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/icon-80.png"/>
+        <bt:Image id="new.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/new-16.png"/>
+        <bt:Image id="new.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/new-32.png"/>
+        <bt:Image id="new.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/new-80.png"/>
+        <bt:Image id="import.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/import-16.png"/>
+        <bt:Image id="import.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/import-32.png"/>
+        <bt:Image id="import.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/import-80.png"/>
+        <bt:Image id="refresh.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/refresh-16.png"/>
+        <bt:Image id="refresh.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/refresh-32.png"/>
+        <bt:Image id="refresh.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/refresh-80.png"/>
+        <bt:Image id="data.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/data-16.png"/>
+        <bt:Image id="data.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/data-32.png"/>
+        <bt:Image id="data.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/data-80.png"/>
+        <bt:Image id="timeline.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/timeline-16.png"/>
+        <bt:Image id="timeline.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/timeline-32.png"/>
+        <bt:Image id="timeline.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/timeline-80.png"/>
+        <bt:Image id="style.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/style-16.png"/>
+        <bt:Image id="style.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/style-32.png"/>
+        <bt:Image id="style.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/style-80.png"/>
+        <bt:Image id="honest.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/honest-16.png"/>
+        <bt:Image id="honest.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/honest-32.png"/>
+        <bt:Image id="honest.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/honest-80.png"/>
+        <bt:Image id="baseline.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/baseline-16.png"/>
+        <bt:Image id="baseline.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/baseline-32.png"/>
+        <bt:Image id="baseline.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/baseline-80.png"/>
+        <bt:Image id="slip.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/slip-16.png"/>
+        <bt:Image id="slip.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/slip-32.png"/>
+        <bt:Image id="slip.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/slip-80.png"/>
+        <bt:Image id="report.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/report-16.png"/>
+        <bt:Image id="report.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/report-32.png"/>
+        <bt:Image id="report.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/report-80.png"/>
+        <bt:Image id="update.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/update-16.png"/>
+        <bt:Image id="update.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/update-32.png"/>
+        <bt:Image id="update.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/update-80.png"/>
+        <bt:Image id="templates.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/templates-16.png"/>
+        <bt:Image id="templates.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/templates-32.png"/>
+        <bt:Image id="templates.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/templates-80.png"/>
+        <bt:Image id="fit.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/fit-16.png"/>
+        <bt:Image id="fit.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/fit-32.png"/>
+        <bt:Image id="fit.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/fit-80.png"/>
+        <bt:Image id="position.16" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/position-16.png"/>
+        <bt:Image id="position.32" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/position-32.png"/>
+        <bt:Image id="position.80" DefaultValue="https://lanetrace.pmpmaker.com/assets/ribbon/position-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/wesleyericksonpmp/Lanetrace"/>
@@ -77,13 +200,42 @@
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="Lanetrace is ready"/>
-        <bt:String id="LanetraceGroup.Label" DefaultValue="Lanetrace"/>
-        <bt:String id="TaskpaneButton.Label" DefaultValue="Lanetrace"/>
-        <bt:String id="TaskpaneButton.SupertipTitle" DefaultValue="Lanetrace timeline"/>
+        <bt:String id="Tab.Label" DefaultValue="Lanetrace"/>
+        <bt:String id="Group.Timeline" DefaultValue="Timeline"/>
+        <bt:String id="Group.Edit" DefaultValue="Edit"/>
+        <bt:String id="Group.Status" DefaultValue="Status"/>
+        <bt:String id="Group.Slide" DefaultValue="Slide"/>
+        <bt:String id="openNew.Label" DefaultValue="New"/>
+        <bt:String id="openImport.Label" DefaultValue="Import"/>
+        <bt:String id="openRefresh.Label" DefaultValue="Refresh"/>
+        <bt:String id="openData.Label" DefaultValue="Edit data"/>
+        <bt:String id="openTimeline.Label" DefaultValue="Edit timeline"/>
+        <bt:String id="showPane.Label" DefaultValue="Style pane"/>
+        <bt:String id="toggleHonest.Label" DefaultValue="Honest status"/>
+        <bt:String id="toggleBaseline.Label" DefaultValue="Baseline"/>
+        <bt:String id="toggleSlip.Label" DefaultValue="Slip impact"/>
+        <bt:String id="openReport.Label" DefaultValue="Status report"/>
+        <bt:String id="updateSlide.Label" DefaultValue="Update slide"/>
+        <bt:String id="newSlide.Label" DefaultValue="New slide"/>
+        <bt:String id="openFit.Label" DefaultValue="Fit to slide"/>
+        <bt:String id="resetLayout.Label" DefaultValue="Reset layout"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="Go to the Home tab and click Lanetrace to build a timeline for this presentation."/>
-        <bt:String id="TaskpaneButton.SupertipText" DefaultValue="Open Lanetrace to edit the timeline, change how it looks and update the slide."/>
+        <bt:String id="GetStarted.Description" DefaultValue="Open the Lanetrace tab and choose New to put a timeline on your slide."/>
+        <bt:String id="openNew.Tip" DefaultValue="Start a timeline from a template or an empty grid."/>
+        <bt:String id="openImport.Tip" DefaultValue="Bring in a plan from an Excel workbook or a CSV file."/>
+        <bt:String id="openRefresh.Tip" DefaultValue="Read the file again, review what changed, then update the slide."/>
+        <bt:String id="openData.Tip" DefaultValue="Edit every item in a grid: dates, owners, progress and links."/>
+        <bt:String id="openTimeline.Tip" DefaultValue="Drag items to new dates or another swimlane."/>
+        <bt:String id="showPane.Tip" DefaultValue="Change colors, shapes, labels, dates and the timescale."/>
+        <bt:String id="toggleHonest.Tip" DefaultValue="Flag items whose dates are worse than their reported status."/>
+        <bt:String id="toggleBaseline.Tip" DefaultValue="Show where each item was planned, next to where it is now."/>
+        <bt:String id="toggleSlip.Tip" DefaultValue="Follow a late item through its links and mark everything it pushes."/>
+        <bt:String id="openReport.Tip" DefaultValue="Make a one-slide status report from the plan."/>
+        <bt:String id="updateSlide.Tip" DefaultValue="Put the timeline on this slide, or bring it up to date. Shapes you changed by hand stay as you left them."/>
+        <bt:String id="newSlide.Tip" DefaultValue="Add another slide with this timeline."/>
+        <bt:String id="openFit.Tip" DefaultValue="Split a long plan across slides, show part of it, or roll it up."/>
+        <bt:String id="resetLayout.Tip" DefaultValue="Undo your hand changes on the slide and put every shape back in place."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
